@@ -1,9 +1,9 @@
-import { Text, View } from 'react-native';
+import { Redirect } from 'expo-router';
+import { useAuth } from '../src/context/AuthContext';
+import LoadingScreen from '../src/components/LoadingScreen';
 
-export default function Home() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>HB+ app is running ✅</Text>
-    </View>
-  );
+export default function Index() {
+  const { user, loading } = useAuth();
+  if (loading) return <LoadingScreen />;
+  return <Redirect href={user ? '/dashboard' : '/login'} />;
 }
