@@ -1,5 +1,11 @@
 {
   "expo": {
+    "scheme": "hbplus",
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
     "name": "hbplus-auth",
     "slug": "hbplus-auth",
     "version": "1.0.0",
@@ -17,8 +23,9 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "plugins": [
+      "expo-router",
+      "expo-status-bar"
+    ]
   }
 }
