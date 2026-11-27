@@ -3,7 +3,7 @@
 A cross-platform app (web, Android, iOS) built with **Expo + React Native + React Native Web**.
 Staff sign in with Google, and **only verified `@hbplus.fit` accounts** can reach the dashboard.
 
-**Live demo:** _coming soon (Netlify URL)_
+**Live demo:** https://hbplus-staff-login.netlify.app
 
 ---
 
