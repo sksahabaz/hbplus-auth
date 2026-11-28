@@ -11,8 +11,6 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 
-// Saves the signed-in user to users/{uid} and returns their role.
-// First login creates the profile with role "user". Later logins only refresh name, photo and time.
 export async function saveUserProfile(user) {
   const ref = doc(db, 'users', user.uid);
   const snapshot = await getDoc(ref);

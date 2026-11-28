@@ -1,4 +1,3 @@
-// One place for colors, spacing and shapes, so every screen looks consistent.
 export const colors = {
   background: '#F6F7F9',
   surface: '#FFFFFF',
@@ -25,7 +24,6 @@ export const shadow = {
   boxShadow: '0px 1px 2px rgba(15, 23, 42, 0.04), 0px 12px 32px rgba(15, 23, 42, 0.06)',
 };
 
-// Shared building blocks used by several screens.
 export const layout = {
   screen: {
     flexGrow: 1,

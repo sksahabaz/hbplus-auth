@@ -4,7 +4,7 @@ A cross-platform app (web, Android, iOS) built with **Expo + React Native + Reac
 Staff sign in with Google, and **only verified `@hbplus.fit` accounts** can reach the dashboard.
 
 **Live demo (web):** https://hbplus-staff-login1.netlify.app
-**Android APK:** https://expo.dev/accounts/sksahabaz/projects/hbplus-auth/builds/ce2a3adf-487b-4241-b664-12feb74660ad (open on an Android phone, tap Install)
+**Android APK:** https://expo.dev/accounts/sksahabaz/projects/hbplus-auth/builds/82272374-e4fe-4266-9a2a-f4be8745db44 (open on an Android phone, tap Install)
 
 ---
 
@@ -100,6 +100,7 @@ src/
   utils/                  isAllowedEmail.js, authErrors.js
   config/constants.js     ALLOWED_DOMAIN = 'hbplus.fit'
   config/theme.js         Shared colors, spacing, shapes
+assets/                   App icon, adaptive icon, favicon, logo.png
 firestore.rules           Firestore Security Rules (paste into Firebase Console → Firestore → Rules)
 app.json                  App config (package name, Google Sign-In plugin)
 eas.json                  EAS build profiles (preview = APK)
