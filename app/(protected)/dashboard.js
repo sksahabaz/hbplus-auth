@@ -1,11 +1,16 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import BrandMark from '../../src/components/BrandMark';
+import RoleBadge from '../../src/components/RoleBadge';
 import UserCard from '../../src/components/UserCard';
 import { useAuth } from '../../src/context/AuthContext';
 import { signOutUser } from '../../src/services/authService';
+import { colors, font, layout, spacing } from '../../src/config/theme';
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, role, isAdmin } = useAuth();
+  const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
 
   async function handleLogout() {
@@ -19,28 +24,46 @@ export default function Dashboard() {
   }
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.card}>
+    <ScrollView contentContainerStyle={layout.screen}>
+      <View style={layout.card}>
+        <View style={styles.header}>
+          <BrandMark size={36} />
+          <RoleBadge role={role} />
+        </View>
+
         <Text style={styles.welcome}>Welcome to HB+</Text>
         <UserCard user={user} />
-        <Pressable
-          onPress={handleLogout}
-          disabled={signingOut}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.logout, (pressed || signingOut) && styles.dim]}
-        >
-          {signingOut ? <ActivityIndicator color="#D93025" /> : <Text style={styles.logoutText}>Log out</Text>}
-        </Pressable>
+
+        <View style={styles.actions}>
+          {isAdmin && (
+            <Pressable
+              onPress={() => router.push('/admin')}
+              accessibilityRole="button"
+              style={({ pressed }) => [layout.primaryButton, pressed && layout.pressed]}
+            >
+              <Text style={styles.primaryText}>Open admin panel</Text>
+            </Pressable>
+          )}
+
+          <Pressable
+            onPress={handleLogout}
+            disabled={signingOut}
+            accessibilityRole="button"
+            style={({ pressed }) => [layout.secondaryButton, styles.logout, (pressed || signingOut) && layout.pressed]}
+          >
+            {signingOut ? <ActivityIndicator color={colors.danger} /> : <Text style={styles.logoutText}>Log out</Text>}
+          </Pressable>
+        </View>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#F5F6F8' },
-  card: { width: '100%', maxWidth: 400, padding: 32, borderRadius: 16, backgroundColor: '#FFFFFF', alignItems: 'center' },
-  welcome: { fontSize: 14, color: '#555', marginBottom: 16 },
-  logout: { marginTop: 24, width: '100%', height: 48, borderRadius: 8, borderWidth: 1, borderColor: '#D93025', alignItems: 'center', justifyContent: 'center' },
-  dim: { opacity: 0.6 },
-  logoutText: { color: '#D93025', fontSize: 16, fontWeight: '600' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  welcome: { fontSize: font.body, color: colors.muted, textAlign: 'center', marginTop: spacing.xl, marginBottom: spacing.lg },
+  actions: { marginTop: spacing.xl, gap: spacing.md },
+  primaryText: { color: colors.onPrimary, fontSize: font.regular, fontWeight: '600' },
+  logout: { borderColor: '#FECACA' },
+  logoutText: { color: colors.danger, fontSize: font.regular, fontWeight: '600' },
 });

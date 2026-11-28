@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { colors, font, radius, spacing } from '../config/theme';
 
 export default function ErrorBanner({ message }) {
   if (!message) return null;
@@ -10,6 +11,14 @@ export default function ErrorBanner({ message }) {
 }
 
 const styles = StyleSheet.create({
-  banner: { marginTop: 16, width: '100%', padding: 12, borderRadius: 8, backgroundColor: '#FDECEA' },
-  text: { color: '#B3261E', fontSize: 14, textAlign: 'center' },
+  banner: {
+    marginTop: spacing.lg,
+    width: '100%',
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    backgroundColor: colors.dangerSoft,
+  },
+  text: { color: colors.danger, fontSize: font.body, textAlign: 'center', lineHeight: 20 },
 });

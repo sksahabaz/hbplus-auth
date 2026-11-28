@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// Firestore Security Rules for HB+ Staff Sign-in.
+// These run on Google's servers, so they protect the data even if the app is bypassed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Signed in with a verified @hbplus.fit Google account (server-side domain check).
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('.*@hbplus[.]fit$');
+    }
+
+    function isAdmin() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /users/{uid} {
+      // Staff can read their own profile. Admins can read everyone's.
+      allow read: if isStaff() && (request.auth.uid == uid || isAdmin());
+
+      // First login: a user can create only their own profile, always as role "user".
+      allow create: if isStaff()
+        && request.auth.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'user';
+
+      // Later logins: a user can update their own profile but never change role or email.
+      allow update: if isStaff()
+        && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email == resource.data.email;
+
+      // Nobody deletes from the app. Roles are changed only in the Firebase Console.
+      allow delete: if false;
+    }
+  }
+}

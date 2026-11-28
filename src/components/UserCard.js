@@ -1,4 +1,5 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
+import { colors, font, spacing } from '../config/theme';
 
 export default function UserCard({ user }) {
   const name = user.displayName || 'HB+ member';
@@ -19,9 +20,9 @@ export default function UserCard({ user }) {
 
 const styles = StyleSheet.create({
   card: { alignItems: 'center' },
-  avatar: { width: 80, height: 80, borderRadius: 40, marginBottom: 12 },
-  fallback: { backgroundColor: '#1A73E8', alignItems: 'center', justifyContent: 'center' },
-  initial: { color: '#FFFFFF', fontSize: 32, fontWeight: '700' },
-  name: { fontSize: 20, fontWeight: '700' },
-  email: { fontSize: 14, color: '#555', marginTop: 4 },
+  avatar: { width: 72, height: 72, borderRadius: 36, marginBottom: spacing.md, borderWidth: 3, borderColor: colors.neutralSoft },
+  fallback: { backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  initial: { color: colors.onPrimary, fontSize: 28, fontWeight: '700' },
+  name: { fontSize: 20, fontWeight: '700', color: colors.text },
+  email: { fontSize: font.body, color: colors.muted, marginTop: spacing.xs },
 });

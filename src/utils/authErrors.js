@@ -1,5 +1,5 @@
 const MESSAGES = {
-  'auth/domain-not-allowed': 'Only @hbplus.fit Google accounts can sign in.',
+  'auth/domain-not-allowed': 'Access restricted. Please login using your official domain email.',
   'auth/popup-blocked': 'Your browser blocked the sign-in popup. Please allow popups and try again.',
   'auth/network-request-failed': 'Network error. Check your internet connection and try again.',
   'auth/unauthorized-domain': 'This website is not allowed to sign in yet. Please contact the admin.',
