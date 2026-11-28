@@ -4,7 +4,7 @@ A cross-platform app (web, Android, iOS) built with **Expo + React Native + Reac
 Staff sign in with Google, and **only verified `@hbplus.fit` accounts** can reach the dashboard.
 
 **Live demo (web):** https://hbplus-staff-login1.netlify.app
-**Android APK:** APK_LINK_HERE
+**Android APK:** https://expo.dev/accounts/sksahabaz/projects/hbplus-auth/builds/ce2a3adf-487b-4241-b664-12feb74660ad (open on an Android phone, tap Install)
 
 ---
 
