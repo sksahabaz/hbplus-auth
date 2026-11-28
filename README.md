@@ -3,7 +3,8 @@
 A cross-platform app (web, Android, iOS) built with **Expo + React Native + React Native Web**.
 Staff sign in with Google, and **only verified `@hbplus.fit` accounts** can reach the dashboard.
 
-**Live demo:** https://hbplus-staff-login1.netlify.app
+**Live demo (web):** https://hbplus-staff-login1.netlify.app
+**Android APK:** APK_LINK_HERE
 
 ---
 
@@ -13,7 +14,7 @@ Staff sign in with Google, and **only verified `@hbplus.fit` accounts** can reac
 - Access limited to verified `@hbplus.fit` emails, checked in two places
 - Protected dashboard with profile (photo, name, email)
 - Logout, with the Back button blocked after logout
-- Session kept on refresh
+- Session kept on refresh (web) and on app restart (Android)
 - Loading states, friendly error messages
 - Responsive layout (phone and desktop)
 
@@ -26,12 +27,16 @@ Staff sign in with Google, and **only verified `@hbplus.fit` accounts** can reac
 | Routing | Expo Router (file-based, route groups) |
 | Auth | Firebase Authentication with the Google provider |
 | State | React Context (`AuthProvider`, `useAuth`) |
-| Hosting | Netlify |
+| Native sign-in | `@react-native-google-signin/google-signin` → Firebase credential |
+| Hosting | Netlify (web), EAS Build (Android APK) |
 
 ## Authentication flow & domain restriction
 
 ```
-Login screen ── tap ──▶ Google popup ──▶ Firebase ──▶ user
+Login screen ── tap ──▶ Google (web: popup | Android: native account picker)
+                                    │ ID token
+                                    ▼
+                               Firebase ──▶ user
                                                    │
          Gate 1: authService  ── not allowed? ──▶ sign out + error banner
                                                    │
@@ -40,6 +45,8 @@ Login screen ── tap ──▶ Google popup ──▶ Firebase ──▶ user
                                                    ▼
                       (protected)/_layout guard ──▶ Dashboard
 ```
+
+Web uses `signInWithPopup`. Android uses the native Google Sign-In SDK, which returns an ID token that is exchanged with `signInWithCredential`. Metro picks the right file (`googleAuth.web.js` / `googleAuth.native.js`), so the screens and the domain check are shared.
 
 A user is allowed only if `emailVerified` is true **and** the email, trimmed and lowercased, ends with `@hbplus.fit`.
 
@@ -56,9 +63,12 @@ app/
 src/
   components/             GoogleSignInButton, UserCard, ErrorBanner, LoadingScreen
   context/AuthContext.js  Auth state + domain check (Gate 2)
-  services/               firebase.js, authService.js (Gate 1), googleAuth.web.js / .native.js
+  services/               firebase.js, authService.js (Gate 1),
+                          googleAuth.web.js / .native.js, createAuth.web.js / .native.js
   utils/                  isAllowedEmail.js, authErrors.js
   config/constants.js     ALLOWED_DOMAIN = 'hbplus.fit'
+app.json                  App config (package name, Google Sign-In plugin)
+eas.json                  EAS build profiles (preview = APK)
 netlify.toml              Build settings + SPA rewrite
 ```
 
@@ -73,7 +83,7 @@ npm install
 cp .env.example .env        # Windows: copy .env.example .env
 ```
 
-Fill in `.env` with your Firebase web app config (Firebase Console → Project settings → Your apps).
+Fill in `.env` with your Firebase web app config (Firebase Console → Project settings → Your apps), and set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` to the Web client ID (Firebase → Authentication → Google provider → Web SDK configuration). Android needs it.
 
 ```bash
 npx expo start --web        # dev server at http://localhost:8081
@@ -89,6 +99,27 @@ npx expo start --web        # dev server at http://localhost:8081
 
 Add the six `EXPO_PUBLIC_FIREBASE_*` variables in Netlify → Site configuration → Environment variables, and add the Netlify domain to Firebase → Authentication → Settings → Authorized domains.
 
+## Run on Android
+
+**Install:** open the APK link above on an Android phone, then tap Install (allow "install unknown apps" if asked).
+
+**Build it yourself** (Google Sign-In is native code, so Expo Go can't run it):
+
+```bash
+npm install -g eas-cli
+eas login
+eas credentials -p android                       # shows the keystore SHA-1
+eas env:push --environment preview --path .env   # send env vars to EAS
+eas build -p android --profile preview           # builds an installable .apk
+```
+
+Firebase setup for Android: add an Android app with package `com.sksahabaz.hbplusauth`, and add the keystore's **SHA-1** fingerprint in Project settings. If they don't match, Google returns `DEVELOPER_ERROR`.
+
+## Testing the domain rule
+
+- Personal Gmail → blocked with the "only @hbplus.fit" banner (web and Android).
+- Allow path: I don't have an `@hbplus.fit` account, so I tested it by temporarily setting `ALLOWED_DOMAIN` to `gmail.com` locally, then reverted. HB+ accounts can sign in directly.
+
 ## Security notes
 
 - No secrets in the repo: `.env` is git-ignored, and `.env.example` shows the keys with empty values.
@@ -97,4 +128,5 @@ Add the six `EXPO_PUBLIC_FIREBASE_*` variables in Netlify → Site configuration
 
 ## Known limitations / next steps
 
-- Google sign-in on Android and iOS needs a native development build (`@react-native-google-signin/google-signin` + EAS Build). The web version is complete, and mobile sign-in is the next step.
+- **iOS is not built or tested.** The code is shared and iOS-ready, but building needs a Mac or a paid Apple Developer account. Steps: add an iOS app in Firebase, set the `iosUrlScheme` option on the Google Sign-In plugin, then run `eas build -p ios`.
+- The domain check is client-side (see Security notes).

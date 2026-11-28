@@ -8,3 +8,6 @@ export async function signInWithGoogle() {
   const result = await signInWithPopup(auth, provider);
   return result.user;
 }
+
+// Nothing extra to clear on web.
+export async function signOutGoogle() {}
